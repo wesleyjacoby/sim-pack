@@ -8,6 +8,7 @@ export default function PageView({ id }: { id: string }) {
   const { pack, read, toggleRead } = useApp();
   const page = pack?.pages.find((p) => p.id === id);
   const [cover, setCover] = useState(false);
+  const [tab, setTab] = useState<'notes' | 'live'>('notes');
   const [sources, setSources] = useState(false);
   const body = useRef<HTMLElement>(null);
   const heroEl = useRef<HTMLElement>(null);
@@ -72,21 +73,21 @@ export default function PageView({ id }: { id: string }) {
           </a>
           <div className="title">{page.title}</div>
           <div className="tools">
-            {page.cover !== 'none' && (
+            {tab === 'notes' && page.cover !== 'none' && (
               <button className={`toggle ${cover ? 'on' : ''}`} aria-pressed={cover} onClick={() => setCover(!cover)}><i className="dot" />Cover</button>
             )}
             <button className={`toggle ${sources ? 'on' : ''}`} aria-pressed={sources} onClick={() => setSources(!sources)}><i className="dot" />Sources</button>
           </div>
         </div>
-        {toc.length > 1 && (
+        {toc.length > 1 && !(tab === 'live' && page.sim) && (
           <nav className="toc" aria-label="Sections">
             {toc.map((t) => <a key={t.id} className={active === t.id ? 'on' : ''} href={`#/p/${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(t.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{t.text}</a>)}
           </nav>
         )}
       </div>
 
-      <main className="page">
-        <header className="page-hero" ref={heroEl}>
+      <main className={`page ${tab === 'live' && page.sim ? 'live' : ''}`}>
+        <header className="page-hero" ref={heroEl} hidden={tab === 'live' && !!page.sim}>
           <div className="ph-top">
             <p className="hero-kicker">{GROUP_LABEL[page.group]}</p>
             <span className={`status ${isRead ? 'done' : ''}`}>{isRead ? 'Read' : 'Unread'}</span>
@@ -99,7 +100,17 @@ export default function PageView({ id }: { id: string }) {
             <span>{idx + 1} of {pack.pages.length}</span>
           </div>
         </header>
+        {page.sim && (
+          <div className="seg-tabs" role="tablist" aria-label="View">
+            <button role="tab" aria-selected={tab === 'notes'} className={tab === 'notes' ? 'on' : ''} onClick={() => setTab('notes')}>Notes</button>
+            <button role="tab" aria-selected={tab === 'live'} className={tab === 'live' ? 'on' : ''} onClick={() => setTab('live')}>Live</button>
+          </div>
+        )}
+        {page.sim && tab === 'live' && (
+          <iframe className="sim-frame" title={`${page.title} live simulation`} srcDoc={page.sim} sandbox="allow-scripts" />
+        )}
         <article
+          hidden={tab === 'live' && !!page.sim}
           ref={body}
           className={`prose page-${page.id} ${page.cover === 'none' ? 'rd' : ''} ${cover ? 'covered' : ''} ${sources ? 'show-src' : ''}`}
           onClick={onTap}

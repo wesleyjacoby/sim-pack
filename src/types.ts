@@ -9,6 +9,8 @@ export interface Page {
   summary: string;
   cover: CoverMode;
   md: string;
+  /** optional self-contained HTML simulation, shown in the Live tab */
+  sim?: string;
 }
 
 export interface Pack {

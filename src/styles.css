@@ -1017,3 +1017,15 @@ code {
 .topbar.page .topbar-in {
 	min-height: 64px;
 }
+
+/* ---------- Live tab ---------- */
+.seg-tabs{display:inline-flex;padding:3px;gap:3px;margin:0 0 22px;background:var(--line2);border:1px solid var(--line);border-radius:999px}
+.seg-tabs button{height:36px;padding:0 22px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer}
+.seg-tabs button.on{background:var(--accent);color:var(--accent-ink)}
+.sim-frame{display:block;width:100%;height:calc(100dvh - 190px);min-height:560px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+
+main.page.live{max-width:1320px;padding-top:16px;padding-bottom:24px}
+main.page.live .seg-tabs{margin-bottom:14px}
+main.page.live .sim-frame{height:calc(100dvh - 190px)}
+main.page.live .page-end{margin-top:18px;padding-top:16px}
+.page-hero[hidden]{display:none}

@@ -51,6 +51,16 @@ for (const f of files) {
 }
 
 if (errors.length) { console.error(errors.join('\n') + `\n\n${errors.length} problem(s). Nothing written.`); process.exit(1); }
+// Optional live simulations: sims/<page-id>.html is attached to the page with that id (private, shipped inside notes.json)
+if (fs.existsSync('sims')) {
+  for (const f of fs.readdirSync('sims').filter((x) => x.endsWith('.html'))) {
+    const pid = f.replace(/\.html$/, '');
+    const pg = pages.find((x) => x.id === pid);
+    if (!pg) { errors.push(`sims/${f}: no page with id "${pid}"`); continue; }
+    pg.sim = fs.readFileSync(path.join('sims', f), 'utf8');
+  }
+}
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 pages.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.order - b.order);
 fs.mkdirSync('pack', { recursive: true });
 fs.writeFileSync('pack/notes.json', JSON.stringify({ format: 1, builtAt: new Date().toISOString(), pages }));
